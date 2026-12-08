@@ -113,6 +113,20 @@
  .board-scroll{overflow-x:auto;overscroll-behavior-x:contain}
 }
 
+/* Readability release 2: reserve real space for names instead of compressing them. */
+@media screen {
+ .board:not(.view-large),.board.many-classes:not(.view-large){min-width:calc(var(--class-count,8) * 192px + (var(--class-count,8) - 1) * 4px)}
+ .board.view-large{min-width:800px}
+ .board .student,.board.view-fit .student{height:auto;min-height:var(--card-height,37px);overflow:visible}
+ .student .name,.board:not(.view-large) .student .name{font-size:clamp(16px,1.05vw,21px);font-weight:800;line-height:1.25;letter-spacing:0;-webkit-text-stroke:0}
+ .board.view-large .student .name{font-size:23px}
+ .student .old-class{font-size:clamp(12px,.9vw,16px);line-height:1.2;letter-spacing:0}
+ .student .who.name-wrap .name{flex:0 0 auto;white-space:normal;overflow-wrap:anywhere;max-width:100%;word-break:normal}
+ .student .card-bottom .tagline{flex:0 1 auto;min-width:0}
+ .brand h1::after{content:'가독성 2';font-size:10px;font-weight:500;color:#526071;margin-left:8px;white-space:nowrap;vertical-align:middle}
+ .board-scroll{overflow-x:auto}
+}
+
 </style></head><body>
 <header class="top"><div class="brand"><span class="logo">▦</span><div><h1>학급 편성 보드</h1><small>엑셀 업로드로 시작하세요</small></div></div><div class="actions"><button id="undo">↶ 실행 취소</button><button id="redo">↷ 다시 실행</button><button id="reset">원본 배정 복원</button><button id="backup">백업</button><button id="restore">백업 불러오기</button><button id="print">인쇄</button><button class="primary" id="export">학교 양식 엑셀 저장</button><button id="uploadExcel">엑셀 업로드</button><input id="schoolFile" type="file" accept=".xlsx" hidden><input type="file" id="file" accept=".json,application/json" hidden></div></header>
 <div class="filters"><input type="search" id="search" placeholder="이름·비고 검색" aria-label="이름 및 비고 검색"><select id="old" aria-label="기존 반"><option value="">기존 반 전체</option></select><select id="sex" aria-label="성별"><option value="">남녀 전체</option><option>남</option><option>여</option></select><select id="noteFilter" aria-label="비고 필터"><option value="">비고 전체</option><option value="any">비고 있는 학생</option><option value="특수">특수</option><option value="생활">생활</option><option value="학습">학습·한글 부진</option><option value="학부모">학부모</option><option value="쌍생아">쌍생아</option><option value="기타">기타</option><option value="전출">전출 예정</option><option value="duplicate">이름</option></select><div class="sep"></div><label><input type="checkbox" id="split" checked>남녀 구분</label><label><input type="checkbox" id="hideOut">전출 숨김</label><label><input type="checkbox" id="hideNotes">비고 숨김</label><label for="view">화면 크기</label><select id="view" aria-label="화면 크기"><option value="normal" selected>8개 반 · 한눈에</option><option value="large">4열 · 확대</option><option value="fit">8개 반 · 더 촘촘히</option></select><select id="sort" aria-label="학생 정렬"><option value="manual" selected>직접 배치순</option><option value="old">기존 반·번호순</option><option value="name">이름순</option><option value="score">총점 낮은순</option><option value="note">비고 우선</option></select><button id="full" type="button">전체 화면</button><span class="status" id="saveStatus" aria-live="polite"></span></div>
@@ -150,8 +164,8 @@ function fitTags(){
   const who=line.querySelector('.who'),name=who.querySelector('.name'),old=who.querySelector('.old-class');
   who.classList.remove('name-wrap');who.style.transform='none';who.style.width='100%';name.style.fontSize='';old.style.fontSize='';
   let ns=parseFloat(getComputedStyle(name).fontSize),os=parseFloat(getComputedStyle(old).fontSize);
-  const fits=()=>name.getBoundingClientRect().width+old.getBoundingClientRect().width+2<=who.clientWidth+.25;
-  while(!fits()&&(ns>12||os>11)){ns=Math.max(12,ns-.5);os=Math.max(11,os-.35);name.style.fontSize=ns+'px';old.style.fontSize=os+'px';}
+  const fits=()=>Math.max(name.scrollWidth,name.getBoundingClientRect().width)+Math.max(old.scrollWidth,old.getBoundingClientRect().width)+2<=who.clientWidth+.25;
+  while(!fits()&&(ns>14||os>12)){ns=Math.max(14,ns-.5);os=Math.max(12,os-.35);name.style.fontSize=ns+'px';old.style.fontSize=os+'px';}
   if(!fits())who.classList.add('name-wrap');
  }
  for(const row of document.querySelectorAll('.student .tagline')){
